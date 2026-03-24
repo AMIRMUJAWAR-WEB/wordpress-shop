@@ -1,0 +1,38 @@
+services:
+
+  db:
+    build: ./mysql
+    container_name: mysql_db
+    env_file: .env
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - backend_net
+
+  wordpress:
+    build: ./wordpress
+    container_name: wp_appserver2
+    env_file: .env
+    depends_on:
+      - db
+    networks:
+      - backend_net
+      - frontend_net
+
+  nginx:
+    build: ./nginx
+    container_name: nginx_app
+    ports:
+      - "80:80"
+    depends_on:
+      - wordpress
+    networks:
+      - frontend_net
+
+volumes:
+  db_data:
+
+networks:
+  backend_net:
+    internal: true
+  frontend_net:
